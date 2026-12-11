@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WortUhr – Firmware installieren</title>
+<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+<style>
+:root{--bg:#17130f;--card:#221d17;--card2:#2c261f;--line:#3a3129;--fg:#f3ece2;--mute:#a89a88;--acc:#ffb347;--ok:#7bd88f;--err:#ff6b5b;--r:20px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -200px,#2a2017,var(--bg));background-color:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+a{color:var(--acc)}
+main{max-width:560px;margin:auto;padding:24px 16px 48px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.mini{width:92px;flex:none;background:#0c0a08;border-radius:12px;padding:8px}
+.wc{display:grid;grid-template-columns:repeat(11,1fr);gap:1px;font:700 7px/1 ui-monospace,Menlo,Consolas,monospace;text-align:center}
+.wc span{color:#3a3129;padding:1px 0}.wc span.on{color:var(--acc)}
+.funk .wc span:nth-child(37),.funk .wc span:nth-child(38),.funk .wc span:nth-child(39),.funk .wc span:nth-child(40){color:var(--acc);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{color:#3a3129}}
+h1{font:300 30px/1.1 Georgia,serif;margin:0}
+header p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.prog{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 16px}
+.prog button{all:unset;cursor:pointer;font-size:13px;color:var(--mute);padding-top:10px;border-top:4px solid var(--line);border-radius:2px}
+.prog button.done{border-color:#8a6a3d;color:var(--fg)}.prog button.cur{border-color:var(--acc);color:var(--fg);font-weight:600}
+.prog button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.panel{display:none;background:var(--card);border-radius:var(--r);padding:22px}
+.panel.cur{display:block}
+.panel h2{margin:0 0 6px;font-size:22px}.panel>p{color:var(--mute);margin:0 0 16px}
+.check{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:8px}
+.check li{display:flex;gap:12px;align-items:flex-start;background:var(--card2);border-radius:14px;padding:12px 14px}
+.dot{flex:none;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;background:var(--line);color:var(--mute)}
+.dot.ok{background:rgba(123,216,143,.18);color:var(--ok)}.dot.bad{background:rgba(255,107,91,.18);color:var(--err)}
+.check small{display:block;color:var(--mute)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.btn{font:inherit;font-weight:700;border-radius:999px;padding:13px 24px;min-height:50px;border:1px solid var(--line);background:var(--card2);color:var(--fg);cursor:pointer}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#1d1408}
+.btn:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.big{width:100%;font-size:18px;min-height:60px;margin:4px 0 14px}
+esp-web-install-button{display:block}
+.st{font-size:14px;color:var(--mute);min-height:1.5em}
+code{background:var(--card2);padding:1px 6px;border-radius:6px;font-size:.92em}
+.tip{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px;margin-top:16px}
+.ver{text-align:center;color:var(--mute);font-size:14px;margin-top:18px}
+.note{text-align:center;color:var(--mute);font-size:13px;margin:10px auto 0;max-width:34em}
+@media(prefers-reduced-motion:reduce){.funk .wc span{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="mini" id="mini"><div id="clock"></div></div>
+    <div><h1>WortUhr</h1><p>Firmware installieren · Version <b id="ver">…</b></p></div>
+  </header>
+
+  <nav class="prog" id="prog">
+    <button data-s="0">1 · Vorbereiten</button><button data-s="1">2 · Installieren</button><button data-s="2">3 · Einrichten</button>
+  </nav>
+
+  <section class="panel" data-s="0">
+    <h2>Vorbereiten</h2>
+    <p>Prüfe kurz diese drei Punkte, dann geht es los.</p>
+    <ul class="check">
+      <li><span class="dot" id="bdot">✓</span><div><b>Browser</b><small id="btxt">Chrome oder Edge am Computer: passt.</small></div></li>
+      <li><span class="dot">2</span><div><b>USB-Datenkabel</b><small>Ein reines Ladekabel überträgt keine Daten.</small></div></li>
+      <li><span class="dot">3</span><div><b>Treiber</b><small>Windows/macOS brauchen evtl. den <a href="https://www.silabs.com/developer-tools/usb-to-uart-bridge-vcp-drivers">CP210x-Treiber</a>.</small></div></li>
+    </ul>
+    <div class="row"><span></span><button class="btn p" data-go="1" id="next0">Weiter</button></div>
+  </section>
+
+  <section class="panel" data-s="1">
+    <h2>Installieren</h2>
+    <p>ESP32 einstecken, dann auf den Knopf. Im Fenster den Port wählen, meist <code>CP2102</code> oder „USB to UART“.</p>
+    <esp-web-install-button manifest="manifest.json" id="ewt">
+      <button slot="activate" class="btn p big" type="button">Firmware installieren</button>
+      <span slot="unsupported" class="st">Dieser Browser kann nicht flashen. Bitte Chrome oder Edge am Computer verwenden.</span>
+      <span slot="not-allowed" class="st">Web Serial braucht HTTPS.</span>
+    </esp-web-install-button>
+    <div class="st">Nach der Port-Auswahl im Fenster auf „Installieren“ klicken. Ist die Installation fertig, geht es hier weiter.</div>
+    <div class="tip">Startet nichts? Beim Verbinden die <b>BOOT</b>-Taste am ESP32 gedrückt halten.</div>
+    <div class="row" style="margin-top:16px"><button class="btn" data-go="0">Zurück</button><button class="btn p" data-go="2">Weiter</button></div>
+  </section>
+
+  <section class="panel" data-s="2">
+    <h2>Einrichten</h2>
+    <p>Die Uhr lässt jetzt das Wort <b>FUNK</b> blinken und öffnet ein eigenes WLAN.</p>
+    <ul class="check">
+      <li><span class="dot ok">1</span><div><b>Mit <code>WortUhr-XXXX</code> verbinden</b><small>Am Handy oder Computer, ohne Passwort.</small></div></li>
+      <li><span class="dot ok">2</span><div><b>Einrichtungsseite ausfüllen</b><small>Öffnet sich von selbst, sonst <code>192.168.4.1</code>. Heim-WLAN, WLAN-Passwort und ein Zugangspasswort für die Uhr.</small></div></li>
+      <li><span class="dot ok">3</span><div><b>Fertig</b><small>Die Uhr zeigt die Zeit und ist unter <code>http://wortuhr.local</code> erreichbar. Updates kommen automatisch.</small></div></li>
+    </ul>
+    <div class="row"><button class="btn" data-go="1">Zurück</button><a class="btn" href="https://github.com/ph15ch/WortUhr-Releases/releases/latest" style="text-decoration:none">Was ist neu?</a></div>
+  </section>
+
+  <p class="ver">Werkseinstellungen: BOOT-Taste 10 s halten · <a href="https://github.com/ph15ch/WortUhr-Releases/releases">Alle Versionen</a></p>
+  <p class="note">Privates Hobbyprojekt. Es werden keine Uhren, Bausätze oder Platinen verkauft oder angeboten.</p>
+</main>
+<script>
+/* Wortuhr-Vorschau: 11 x 10 Buchstaben wie src/layout.cpp, zeigt die aktuelle Uhrzeit. */
+window.WordClock = (() => {
+  const L = ["ESJISTYFÜNF","ZEHNZWANZIG","DREIVIERTEL","VORFUNKNACH","HALBXELFÜNF",
+             "EINSJSUZWEI","DREILKVIERO","SECHSAMACHT","SIEBENZWÖLF","ZEHNEUNTUHR"];
+  const W = { ES:[0,0,2], IST:[0,3,3], M5:[0,7,4], M10:[1,0,4], M20:[1,4,7], VIERTEL:[2,4,7],
+    VOR:[3,0,3], FUNK:[3,3,4], NACH:[3,7,4], HALB:[4,0,4], UHR:[9,8,3] };
+  const H = [[8,6,5],[5,0,4],[5,7,4],[6,0,4],[6,6,4],[4,7,4],[7,0,5],[8,0,6],[7,7,4],[9,3,4],[9,0,4],[4,5,3]];
+  function words(d) {
+    const m = Math.floor(d.getMinutes() / 5) * 5; let h = d.getHours() % 12;
+    const w = ['ES','IST'];
+    const map = {0:['UHR'],5:['M5','NACH'],10:['M10','NACH'],15:['VIERTEL','NACH'],20:['M20','NACH'],
+      25:['M5','VOR','HALB'],30:['HALB'],35:['M5','NACH','HALB'],40:['M20','VOR'],45:['VIERTEL','VOR'],50:['M10','VOR'],55:['M5','VOR']};
+    if (m >= 25) h = (h + 1) % 12;
+    const cells = new Set();
+    const add = ([r,c,n]) => { for (let i=0;i<n;i++) cells.add(r*11+c+i); };
+    [...w, ...map[m]].forEach(k => add(W[k]));
+    let hr = H[h]; if (m === 0 && h === 1) hr = [5,0,3];   // „EIN UHR“
+    add(hr);
+    return cells;
+  }
+  function mount(el) {
+    el.classList.add('wc');
+    el.innerHTML = L.map(r => [...r].map(ch => '<span>'+ch+'</span>').join('')).join('');
+    const spans = [...el.children];
+    const paint = () => { const on = words(new Date()); spans.forEach((s,i) => s.classList.toggle('on', on.has(i))); };
+    paint(); setInterval(paint, 15000);
+  }
+  return { mount };
+})();
+
+{
+  WordClock.mount(document.getElementById('clock'));
+  fetch('manifest.json').then(r => r.json()).then(m => { document.getElementById('ver').textContent = m.version; }).catch(() => {});
+  const ok = 'serial' in navigator && window.isSecureContext;
+  const show = s => {
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('cur', +p.dataset.s === s));
+    document.querySelectorAll('#prog button').forEach(b => { const i = +b.dataset.s; b.className = i === s ? 'cur' : i < s ? 'done' : ''; });
+    document.getElementById('mini').classList.toggle('funk', s === 2);
+  };
+  document.addEventListener('click', e => { const g = e.target.closest('[data-go],#prog [data-s]'); if (g) show(+(g.dataset.go ?? g.dataset.s)); });
+  const d = document.getElementById('bdot');
+  if (ok) d.className = 'dot ok';
+  else {
+    d.className = 'dot bad'; d.textContent = '✕';
+    document.getElementById('btxt').textContent = 'Dieser Browser kann nicht flashen. Bitte Chrome oder Edge am Computer öffnen.';
+    document.getElementById('next0').disabled = true;
+  }
+  show(0);
+}
+</script>
+</body>
+</html>

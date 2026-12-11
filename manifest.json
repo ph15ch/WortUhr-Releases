@@ -1,0 +1,8 @@
+{
+  "name": "WortUhr",
+  "version": "0.4.1",
+  "new_install_prompt_erase": true,
+  "builds": [
+    { "chipFamily": "ESP32", "parts": [ { "path": "wortuhr-factory.bin", "offset": 0 } ] }
+  ]
+}
